@@ -1,1 +1,1 @@
-{"private":true,"dependencies":{"@anthropic-ai/sdk":"1.25.0","@fontsource/pixelify-sans":"6.0.1","esbuild":"0.28.2","three":"0.147.0"}}
+{"private":true,"dependencies":{"@fontsource/pixelify-sans":"6.0.1","three":"0.147.0"}}

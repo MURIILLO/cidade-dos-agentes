@@ -2,7 +2,7 @@
 const V3={on:false,ok:false,ang:0,alt:0,cena:null,chave:''};
 function carregarThree(){if(window.THREE)return Promise.resolve(true);return new Promise(r=>{const s=document.createElement('script');s.src=window.SITE?'three.min.js':'https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js';s.onload=()=>r(!!window.THREE);s.onerror=()=>r(false);document.head.append(s)})}
 async function abrir3D(cv3){if(!await carregarThree())return false;if(!V3.ok){if(THREE.ColorManagement)THREE.ColorManagement.legacyMode=false;try{V3.r=new THREE.WebGLRenderer({canvas:cv3,antialias:false,powerPreference:'high-performance'})}catch{return false}V3.cam=new THREE.PerspectiveCamera(70,1,.05,90);V3.cam.rotation.order='YXZ';V3.ok=true}
- V3.on=true;V3.ang=[Math.PI,0,-Math.PI/2,Math.PI/2][J.dir];V3.alt=-.06;V3.chave='';medir3D();return true}
+ V3.on=true;V3.ang=J.lugar==='andar'?-Math.PI/2:[Math.PI,0,-Math.PI/2,Math.PI/2][J.dir];V3.alt=-.06;V3.chave='';medir3D();return true}
 function medir3D(){if(!V3.ok)return;V3.r.setPixelRatio(Math.min(1.5,devicePixelRatio||1));V3.r.setSize(VW,VH,false);V3.cam.aspect=VW/VH;V3.cam.fov=VW<VH?78:66;V3.cam.updateProjectionMatrix()}
 const tex3=(c,rx=1,ry=1)=>{const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestMipmapLinearFilter;t.encoding=THREE.sRGBEncoding;if(rx!==1||ry!==1){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}return t};
 const recorte=(c,x,y,w,h)=>{const t=tela(w,h);t.getContext('2d').drawImage(c,x,y,w,h,0,0,w,h);return t};

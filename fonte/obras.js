@@ -130,7 +130,7 @@ async function projetar(o,{reforma,n=o.lote}={}){const{nome,pedido}=o,arq=PORID[
 const sortear=(f,r,n)=>AGENTES.filter(a=>a.f===f&&a.r===r&&!QUEM_TRABALHA.has(a.id)&&!FORCADO.has(a.n)).sort(()=>Math.random()-.5).slice(0,n);
 /* obra inspirada em algo que existe: a nuvem pesquisa, vê as fotos e manda o projeto pronto */
 async function obraPesquisada({nome,pedido,n,anexos}){const arq=sortear(10,0,1)[0],o={id:novoId('o'),nome,pedido:String(pedido).slice(0,2000),lote:n,st:'pesquisa',arq:arq.id,ag:sortear(10,4,10).map(a=>a.id),at:agoraMs(),blocos:'[]',...(anexos?.length?{anexos}:{})};OBRAS.push(o);arrumarObras();await gravarObra(o);avisar('obras');const c=entrar(arq);c.tela='busca';c.estado='pensa';UI.toast(`${arq.nome} vai pesquisar fotos e medidas de ${nome}.`,'#b0563f');const r=await acordarNuvem('há obra para pesquisar e projetar: '+o.id);UI.toast(r.txt);return o}
-const aprovarObra=o=>{o.st='projeto';arrumarObras();gravarObra(o);avisar('obras');return projetar(o)},desenharAgora=aprovarObra;
+const aprovarObra=o=>{if(window.SITE)return SITE.levar(`Construa ${o.nome}: ${o.pedido}`);o.st='projeto';arrumarObras();gravarObra(o);avisar('obras');return projetar(o)},desenharAgora=aprovarObra;
 async function procurarMais(o,dica){Object.assign(o,{st:'pesquisa',dicas:[...(o.dicas||[]),String(dica).slice(0,500)].slice(-6)});arrumarObras();await gravarObra(o);avisar('obras');const r=await acordarNuvem('procurar mais fotos para a obra '+o.id);UI.toast(r.txt)}
 
 /* ---------- bairros: a cidade cresce para dentro do mato ---------- */

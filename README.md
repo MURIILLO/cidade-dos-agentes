@@ -1,5 +1,7 @@
 # Cidade dos Agentes
 
-A página do site é só a porta de entrada: ela leva à cidade, que roda no claude.ai com a conta de quem é dono. Não pede chave.
+O jogo abre direto no navegador, sem conta e sem chave: https://muriillo.github.io/cidade-dos-agentes/
 
-O código do jogo fica em `fonte/`.
+Aqui dá para andar, dirigir, entrar nos prédios e abrir bairros. O que for feito fica guardado no aparelho. Para os agentes trabalharem, o jogo copia o pedido e abre a cidade do Claude.
+
+`fonte/` guarda o código. `python3 fonte/site-extra/montar.py DEPENDENCIAS SAIDA` monta o site.
