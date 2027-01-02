@@ -21,9 +21,12 @@ const db={doc:p=>({get:async()=>foto(p),set:d=>por(p,d),update:d=>por(p,{...M.ge
   onSnapshot:f=>assina(x=>x.startsWith(c+'/'),()=>{let l=[...M.keys()].filter(k=>k.startsWith(c+'/')).map(foto);if(ord)l=l.map(s=>[s,s.data()[ord[0]]]).filter(x=>x[1]!==undefined).sort((a,b)=>(a[1]>b[1]?1:a[1]<b[1]?-1:0)*ord[1]).map(x=>x[0]);f({docs:l.slice(0,n),metadata:{fromCache:false}})})};return q}};
 
 /* arquivos: guardados no navegador e servidos em /_blob/ pelo sw.js */
-const assets={upload:async b=>{const id='a'+crypto.randomUUID().replace(/-/g,''),dados=await b.arrayBuffer();await op('arquivos','readwrite',s=>s.put({tipo:b.type||'application/octet-stream',dados},id));return{id,url:'/_blob/'+id,contentType:b.type,sizeBytes:b.size}},delete:id=>op('arquivos','readwrite',s=>s.delete(id))};
+const assets={upload:async b=>{const id='a'+crypto.randomUUID().replace(/-/g,''),dados=await b.arrayBuffer();await op('arquivos','readwrite',s=>s.put({tipo:b.type||'application/octet-stream',dados},id));return{id,url:'_blob/'+id,contentType:b.type,sizeBytes:b.size}},delete:id=>op('arquivos','readwrite',s=>s.delete(id))};
 const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
 
-window.claude={use:async n=>{await pronto;return({db,assets,downloads})[n]||null}};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.warn('sw',e));
+window.claude={use:async n=>{await pronto;return n==='sample'?window.MENTE?.sample||null:({db,assets,downloads})[n]||null}};
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update().catch(()=>{})).catch(e=>console.warn('sw',e));
+ /* na primeira visita a página ainda não passou pelo sw.js: recarrega uma vez para os agentes usarem todos os núcleos do aparelho */
+ const vez=()=>{if(window.crossOriginIsolated)return;try{if(sessionStorage.isolou)return;sessionStorage.isolou=1}catch{return}location.reload()};
+ if(navigator.serviceWorker.controller)vez();else navigator.serviceWorker.addEventListener('controllerchange',vez,{once:true})}
 }

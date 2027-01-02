@@ -3,7 +3,7 @@ let MIDIA=[],TELAO={id:null,el:null,alvo:null};
 EXTRAS.push((db,lista)=>{lista(db.collection('midia').orderBy('at','desc').limit(80),l=>{MIDIA=l;avisar('midia');ligarTelao()});db.doc('config/telao').onSnapshot(s=>{TELAO.alvo=s.exists?s.data().id:null;ligarTelao()},()=>{})});
 claude_assets();async function claude_assets(){ESTADO_ASSETS=window.claude?.use?await claude.use('assets').catch(()=>null):null}
 var ESTADO_ASSETS=null;
-const urlMidia=m=>/^[\w-]+$/.test(m?.asset||'')?'/_blob/'+m.asset:(m?.local||'');
+const urlMidia=m=>/^[\w-]+$/.test(m?.asset||'')?(window.SITE?'_blob/':'/_blob/')+m.asset:(m?.local||'');
 const tamanho=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const TEXTO=/\.(txt|md|csv|json|lua|luau|py|ts|tsx|jsx|log|srt|xml|yml|yaml|ini)$/i;
 async function guardarArquivo(f){if(!ESTADO_ASSETS)throw Error('Aqui os arquivos ainda não abriram. Recarregue a cidade e tente de novo.');if(f.size>32*1048576)throw Error(`${f.name} tem ${tamanho(f.size)}. O limite é 32 MB por arquivo.`);

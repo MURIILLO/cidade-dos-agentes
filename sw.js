@@ -1,9 +1,13 @@
-/* Serve os arquivos guardados no navegador em /_blob/<id> e deixa a cidade abrir sem internet. */
-const CACHE='cidade-3';
+/* Serve os arquivos guardados no navegador em _blob/<id>, as páginas entregues em _pagina/<id> (sempre fechadas em sandbox) e deixa a cidade abrir sem internet. */
+const CACHE='cidade-4';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+/* isolamento: sem ele o navegador só deixa os agentes usarem um núcleo */
+const isola=r=>{if(!r||r.type==='opaqueredirect'||r.status===0)return r;const h=new Headers(r.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response([204,304].includes(r.status)?null:r.body,{status:r.status,statusText:r.statusText,headers:h})};
 const pega=id=>new Promise((ok,ruim)=>{const r=indexedDB.open('cidade-dos-agentes',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs');r.result.createObjectStore('arquivos')};r.onerror=()=>ruim(r.error);r.onsuccess=()=>{const q=r.result.transaction('arquivos').objectStore('arquivos').get(id);q.onsuccess=()=>{r.result.close();ok(q.result)};q.onerror=()=>ruim(q.error)}});
-async function arquivo(req,id){const a=await pega(id);if(!a)return new Response('',{status:404});const n=a.dados.byteLength,h={'Content-Type':a.tipo,'Accept-Ranges':'bytes','Content-Security-Policy':"sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:"},f=/bytes=(\d*)-(\d*)/.exec(req.headers.get('range')||'');
+async function arquivo(req,id,pagina){const a=await pega(id);if(!a)return new Response('',{status:404});const n=a.dados.byteLength,h={'Content-Type':a.tipo,'Accept-Ranges':'bytes',...(pagina?{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':'sandbox allow-scripts allow-pointer-lock'}:a.tipo==='application/pdf'?{}:{'Content-Security-Policy':"sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src data:"})},f=/bytes=(\d*)-(\d*)/.exec(req.headers.get('range')||'');
  if(!f)return new Response(a.dados,{headers:{...h,'Content-Length':n}});let i=f[1]?+f[1]:n-+f[2],j=f[1]&&f[2]?Math.min(+f[2],n-1):n-1;return new Response(a.dados.slice(i,j+1),{status:206,headers:{...h,'Content-Range':`bytes ${i}-${j}/${n}`,'Content-Length':j-i+1}})}
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;const m=/^\/_blob\/([\w-]+)$/.exec(u.pathname);if(m){e.respondWith(arquivo(e.request,m[1]));return}
- e.respondWith(fetch(e.request).then(r=>{if(r.ok&&r.status===200){const c=r.clone();e.waitUntil(caches.open(CACHE).then(k=>k.put(e.request,c)))}return r}).catch(async x=>{const r=await caches.match(e.request,{ignoreSearch:true});if(r)return r;throw x}))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;const m=/\/_(blob|pagina)\/([\w-]+)$/.exec(u.pathname);if(m){e.respondWith(arquivo(e.request,m[2],m[1]==='pagina').then(isola));return}
+ /* sempre pergunta ao site se há versão nova; sem internet, usa a guardada */
+ const pede=new Request(e.request.url,{cache:'no-cache',headers:e.request.headers,credentials:'same-origin'});
+ e.respondWith(fetch(pede).then(r=>{if(r.ok&&r.status===200){const c=r.clone();e.waitUntil(caches.open(CACHE).then(k=>k.put(e.request.url.split('?')[0],c)).catch(()=>{}))}return isola(r)}).catch(async x=>{const r=await caches.match(e.request.url.split('?')[0]);if(r)return isola(r);throw x}))});

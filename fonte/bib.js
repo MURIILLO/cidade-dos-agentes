@@ -1,2 +1,2 @@
 /* Quantas referências reais há na estante de cada andar. Feito por ferramenta a partir de GitHub, Wikipédia (CC BY-SA), MDN (CC BY-SA), three.js (MIT) e documentação do Roblox (CC BY). */
-window.BIB_N=[4318, 11908, 5945, 19136, 9637, 14565, 5405, 3189, 6865, 3545, 5173, 6162, 7982, 4639, 2887, 5037, 5437, 5442, 5100, 1997];
+window.BIB_N=[9898, 13566, 9018, 19660, 10219, 15641, 9318, 11173, 8394, 10183, 9822, 7998, 12569, 11589, 6790, 6535, 8322, 8706, 8085, 8453];
