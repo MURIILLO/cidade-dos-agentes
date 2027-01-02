@@ -2,7 +2,7 @@
 import sys,shutil,pathlib,re,json
 dep,saida=map(pathlib.Path,sys.argv[1:]);aqui=pathlib.Path(__file__).resolve().parent;jogo=aqui.parent
 saida.mkdir(parents=True,exist_ok=True);nm=dep/'node_modules'
-js='dados mundo projetos dentro obras vida midia monitor motor tres carros voz tela apps'.split()
+js='dados skills bib cabeca mundo projetos dentro obras vida midia monitor motor tres carros voz tela apps automacao roblox'.split()+[f'b{i}' for i in range(1,21)]
 for f in [x+'.js' for x in js]+['estilo.css','icone.png','icone-grande.png']:shutil.copy(jogo/f,saida/f)
 for f in ['ponte.js','site.js','sw.js','caixa.html','manifest.webmanifest','cidade-inicial.json']:shutil.copy(aqui/f,saida/f)
 shutil.copy(nm/'three/build/three.min.js',saida/'three.min.js')
@@ -17,6 +17,6 @@ h=h.replace('<meta charset="utf-8">',f'''<meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{csp}">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cidade"><meta name="theme-color" content="#17191f">''')
-h=h.replace('<script src="dados.js"></script>','<script src="ponte.js"></script>\n<script src="dados.js"></script>').replace('<script src="apps.js"></script>','<script src="apps.js"></script>\n<script src="site.js"></script>')
+h=h.replace('<script src="dados.js"></script>','<script src="ponte.js"></script>\n<script src="dados.js"></script>').replace('<script src="automacao.js"></script>','<script src="automacao.js"></script>\n<script src="site.js"></script>')
 assert 'ponte.js'in h and'site.js'in h and'googleapis'not in h
 (saida/'index.html').write_text(h);(saida/'.nojekyll').write_text('')

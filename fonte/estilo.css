@@ -152,3 +152,5 @@ button,input,textarea,select,a.irClaude,.item,#chat>div,.fala,.confirma,.micSt,p
 #app a.irClaude,#jCorpo a.irClaude{border:0;box-shadow:inset 0 2px 0 #ffffff33,inset 0 -4px 0 #00000038}.linha>a.irClaude{flex:1 1 200px}
 .vidro{border-radius:12px}.vidro button,.trilha button{border-radius:8px}.andares i{border-radius:9px}
 .largo #apps button{border-radius:10px}
+.skills details{background:#fffdf6;color:#3a2a1e;box-shadow:0 0 0 2px #dcc49c;border-radius:10px;padding:10px 12px;width:100%}.skills summary{cursor:pointer;min-height:24px}.skills details p{margin:8px 0 0}
+#app select{background:#fffdf6;color:#3a2a1e}

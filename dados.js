@@ -122,7 +122,8 @@ const ANDARES = [
   ['Melhoradores','Consertar código|Corrigir texto|Refazer a parte fraca|Caso difícil|Conferir de novo|Desempenho|Visual|Simplificar|Juntar pontas|Acabamento']]}
 ].map((a,i)=>({...a,n:i+1,salas:[...a.salas.map(s=>({nome:s[0],focos:s[1].split('|')})),{nome:'Diretoria',focos:[]}]}));
 const LETRAS='abcdef';
-const MODOS=['planeja','cria','melhora','conserta','dá o acabamento'];
+/* função de cada um na sala: um passa para o outro nesta ordem */
+const MODOS=['pesquisa','projeta','faz','testa e conserta','dá o acabamento'];
 
 /* Cada diretoria tem 50: 16 funções com 3 pessoas e 2 chefes de andar. */
 const DIRETORES = [

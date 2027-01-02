@@ -1,0 +1,68 @@
+/* Cabeça dos agentes: biblioteca de referências reais, skills com conteúdo, função de cada um na sala, memória e conferência por máquina. */
+const FUNCOES=[
+ {id:'pesquisa',nome:'pesquisa',guia:'Você abre o caminho. Escolha nas suas referências as que servem de verdade para este pedido, diga por que cada uma serve e transforme em orientações concretas: o que copiar como ideia, medidas, nomes certos de função, armadilhas. Dê o endereço de cada referência usada. Você leu só o nome e o resumo delas, então não afirme o que está dentro da página.'},
+ {id:'projeta',nome:'projeta',guia:'Você decide como vai ser. Entregue o projeto pronto para outra pessoa executar: partes, ordem, nomes, regras, números, telas e o que fica de fora. Sem opção em aberto.'},
+ {id:'faz',nome:'faz',guia:'Você executa por inteiro, seguindo o projeto que chegou. Nada de trecho faltando, exemplo genérico ou "complete aqui".'},
+ {id:'testa',nome:'testa e conserta',guia:'Você usa a entrega como o dono usaria, passo por passo, e também tenta quebrar: vazio, toque repetido, tela pequena, sair no meio, número enorme. O que falhar, você conserta.'},
+ {id:'acaba',nome:'dá o acabamento',guia:'Você deixa com cara de coisa cara: detalhe específico do assunto, texto humano, ritmo, cor, som, resposta ao toque. Troque tudo que parece modelo pronto.'}];
+const funcaoDe=a=>a.diretor?null:FUNCOES[a.i/10|0];
+
+/* ---------- biblioteca ---------- */
+const BIB={},BIBP={};/* andar -> [{r,k,t,d,n}] */
+function CARREGA_BIB(f,texto){BIB[f]=texto.split('\n').map(l=>{const[r,k,t,d,u]=l.split('\t');return{r:+r,k,t,d:d||'',u}})}
+let RBX=null;function CARREGA_RBX(o){RBX=o}
+function trazer(src){return BIBP[src]||=new Promise(ok=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok(true);s.onerror=()=>{delete BIBP[src];s.remove();ok(false)};document.head.append(s)})}
+const biblioteca=async f=>{if(!BIB[f])await trazer('b'+(f+1)+'.js');return BIB[f]||[]};
+const fichasRoblox=async()=>{if(!RBX)await trazer('roblox.js');return RBX};
+const enderecoDe=x=>x.k==='g'?'https://github.com/'+x.t:x.k==='w'?'https://pt.wikipedia.org/wiki/'+encodeURIComponent(x.t.replace(/ /g,'_')):x.k==='m'?'https://developer.mozilla.org/en-US/docs/'+x.u:x.k==='t'?'https://threejs.org/docs/pages/'+x.t+'.html':x.k==='r'?'https://create.roblox.com/docs/'+x.u:'';
+const FONTE={g:'GitHub',w:'Wikipédia',m:'MDN',t:'three.js',r:'Roblox'};
+/* quem dita em português precisa achar documento em inglês */
+const PONTE=Object.fromEntries(`salvar:save datastore storage|salvamento:save datastore|progresso:progress save|loja:shop store|inventario:inventory|moeda:coin currency|moedas:coin currency leaderstats|ovo:egg hatch|ovos:egg hatch pet|pet:pet|pets:pet|inimigo:enemy npc|inimigos:enemy npc|combate:combat|arma:tool weapon|armas:tool weapon|missao:quest|missoes:quest|botao:button|botoes:button|tela:screen gui|telas:gui screen|celular:mobile touch|toque:touch|som:sound audio|sons:sound audio|musica:music audio|luz:light lighting|iluminacao:lighting|animacao:animation tween|animacoes:animation|movimento:movement|pular:jump|pulo:jump|correr:run sprint|carro:vehicle car|carros:vehicle car|veiculo:vehicle|terreno:terrain|agua:water|mapa:map|fase:level|fases:level|rodada:round|rodadas:round|teleporte:teleport|particula:particle|particulas:particle|efeito:effect|efeitos:effect|camera:camera|personagem:character avatar|personagens:character|roupa:clothing|roupas:clothing|cabelo:hair|ranking:leaderboard|placar:leaderboard score|passe:pass gamepass|passes:pass|produto:product|produtos:product|robux:monetization robux|dinheiro:monetization|ganhar:monetization earn|seguranca:security|colisao:collision|fisica:physics|forca:force|texto:text|imagem:image|video:video|formulario:form|tabela:table|menu:menu nav|cor:color|cores:color|fonte:font|letra:font|grade:grid|site:website html|pagina:page|busca:search|banco:database|dados:data|arquivo:file|arquivos:file|robo:bot robot|mensagem:message chat|conversa:chat|pagamento:payment|login:auth|senha:password|erro:error debug|erros:error debug|teste:test|testes:test|velocidade:speed performance|desempenho:performance|lag:performance streaming|jogo:game|jogos:game|amigo:friend|grupo:group|noite:night time|dia:day|chuva:rain weather|porta:door|casa:house|predio:building|arvore:tree|textura:texture|material:material|malha:mesh|modelo:model|sombra:shadow|esqueleto:skeleton|controle:input controls|teclado:keyboard|tempo:timer|sorteio:random|raridade:rarity random|raridades:rarity random|troca:trade|trocas:trade|evento:event|eventos:event|legenda:caption subtitle|corte:cut trim|narracao:voiceover|propaganda:advertising|preco:pricing|venda:sales|vendas:sales|planilha:spreadsheet|agenda:calendar schedule|automacao:automation|automatico:automation`.split('|').map(p=>{const[a,b]=p.split(':');return[a,b.split(' ')]}));
+const PARA=new Set('sistema programar jogo para pelo pela como quero fazer faca crie criar cria coisa isso esse essa este esta com sem uma uns umas mais muito meu minha seu sua dele dela tudo todo toda todos todas ser ter que dos das nos nas aqui onde quando bem legal favor preciso cada sobre entre ate the and for with'.split(' '));
+const palavras=t=>[...new Set(semAcento(t).split(/[^a-z0-9]+/).filter(x=>x.length>2&&!PARA.has(x)))];
+function procurarNaBib(lista,forte,fraco,r,n=8){const q=new Map();const poe=(l,p)=>{for(const w of l){q.set(w,Math.max(q.get(w)||0,p));for(const e of PONTE[w]||[])q.set(e,Math.max(q.get(e)||0,p*.8))}};poe(palavras(fraco).slice(0,30),1);poe(palavras(forte).slice(0,30),2.2);
+ const W=[...q].map(([w,p])=>[w.length>5&&w.endsWith('s')?w.slice(0,-1):w,p]),out=[];const em=new Map(W.map(([w])=>[w,0]));
+ /* palavra rara pesa mais: "sistema" aparece em tudo, "raridade" não */
+ for(const x of lista){const t=x.nt??=' '+semAcento(x.t).replace(/[^a-z0-9]+/g,' '),d=x.nd??=' '+semAcento(x.d).replace(/[^a-z0-9]+/g,' ');for(const[w]of W)if(t.includes(' '+w)||d.includes(' '+w))em.set(w,em.get(w)+1)}for(const q of W)q[1]*=Math.min(1,Math.log(1+lista.length/(1+em.get(q[0])))/6);
+ for(const x of lista){const t=x.nt??=' '+semAcento(x.t).replace(/[^a-z0-9]+/g,' '),d=x.nd??=' '+semAcento(x.d).replace(/[^a-z0-9]+/g,' ');let s=0,c=0;for(const[w,p]of W){if(t.includes(' '+w)){s+=p*3;c++}else if(d.includes(' '+w)){s+=p;c++}}if(!c)continue;s*=1+Math.min(c-1,4)*.35;if(x.r===r)s*=1.35;if(x.k!=='w')s*=1.25;s/=1+t.length/160;out.push([s,x])}
+ out.sort((a,b)=>b[0]-a[0]);const por={},r2=[];for(const[s,x]of out){if(s<out[0][0]*.3)break;if((por[x.k]=(por[x.k]||0)+1)>Math.ceil(n*.6))continue;r2.push(x);if(r2.length>=n)break}return r2}
+const tamanhoCabeca=f=>(window.BIB_N||[])[f]||0;
+
+/* ---------- skills que servem para este pedido ---------- */
+function skillsPara(t,n=5){const p=palavras(t);return[...SKILLS_MAPA.values()].map(s=>{const k=s.nk??=semAcento(s.k).split(' ');let v=0;for(const w of p)for(const x of k)if(x===w)v+=2;else if(w.length>4&&x.length>4&&x.slice(0,5)===w.slice(0,5))v+=1;if(/^roblox/.test(s.n)&&!p.includes('roblox'))v=0;return[v,s]}).filter(x=>x[0]>1).sort((a,b)=>b[0]-a[0]).filter((x,i,l)=>x[0]>=l[0][0]*.4).slice(0,n).map(x=>x[1])}
+
+/* ---------- Roblox: fichas oficiais das classes ---------- */
+const ehRoblox=t=>/roblox|luau|datastore|remoteevent|robux|gamepass|\bobby\b|rebirth|leaderstats/i.test(t);
+const SEMPRE_RBX=['Players','ReplicatedStorage','RemoteEvent','DataStoreService'];
+async function fichasPara(t,codigo=''){const R=await fichasRoblox();if(!R)return'';const q=palavras(t).flatMap(w=>[w,...(PONTE[w]||[])]),cod=new Set((codigo.match(/\b[A-Z][A-Za-z0-9]+\b/g)||[]));
+ const l=Object.entries(R.fichas).filter(([,f])=>!f[3]).map(([n,f])=>{const b=n.toLowerCase(),s=semAcento(f[0]);let v=cod.has(n)?6:0;for(const w of q){if(w.length<3)continue;if(b===w||b===w+'service')v+=7;else if(b.includes(w))v+=3;else if(s.includes(' '+w))v+=1}if(SEMPRE_RBX.includes(n))v+=2.5;return[v,n,f]}).filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0]).filter(((v)=>([,n])=>(v[n.slice(0,7)]=(v[n.slice(0,7)]||0)+1)<=2)({})).slice(0,9);
+ return l.map(([,n,f])=>`${n}: ${f[0]}\n  ${f[2].slice(0,700)}`).join('\n')}
+/* confere nomes de serviço, classe e enum contra a documentação oficial */
+function conferirLuau(t,R){if(!R)return[];const e=new Set();
+ for(const m of t.matchAll(/:GetService\(\s*["'](\w+)["']/g))if(!R.fichas[m[1]])e.add(`Serviço "${m[1]}" não existe na documentação do Roblox.`);
+ for(const m of t.matchAll(/Instance\.new\(\s*["'](\w+)["']/g))if(!R.fichas[m[1]])e.add(`Classe "${m[1]}" não existe na documentação do Roblox.`);else if(R.fichas[m[1]][3])e.add(`Classe "${m[1]}" está aposentada no Roblox.`);
+ for(const m of t.matchAll(/\bEnum\.(\w+)(?:\.(\w+))?/g)){const x=R.enums[m[1]];if(x===undefined)e.add(`Enum.${m[1]} não existe.`);else if(m[2]&&!['GetEnumItems','FromName','FromValue'].includes(m[2])&&!x.split(' ').includes(m[2]))e.add(`Enum.${m[1]}.${m[2]} não existe. Opções: ${x.slice(0,160)}.`)}
+ if(/(^|[^.\w])wait\(/m.test(t))e.add('Use task.wait no lugar de wait.');if(/(^|[^.\w:])spawn\(/m.test(t))e.add('Use task.spawn no lugar de spawn.');
+ if(/SetAsync|GetAsync|UpdateAsync/.test(t)&&!/pcall/.test(t))e.add('Chamada de DataStore sem pcall: se o Roblox falhar, o script para.');
+ return[...e].slice(0,12)}
+/* abre a página de verdade numa caixa isolada e recolhe os erros */
+const pegaHtml=t=>{const m=/```html\s*\n([\s\S]*?)```/i.exec(t)||/(<!doctype html[\s\S]*<\/html>)/i.exec(t);return m?m[1]:''};
+function rodarHtml(h){return new Promise(ok=>{const erros=[],id='c'+Math.random().toString(36).slice(2);let vivo=false;const fim=()=>{removeEventListener('message',ouve);fr.remove();ok({vivo,erros:[...new Set(erros)].slice(0,8)})},ouve=e=>{if(e.source!==fr.contentWindow||e.data?.id!==id)return;if(e.data.v)vivo=true;if(e.data.e)erros.push(String(e.data.e).slice(0,220))};
+ const sonda=`<script>(()=>{const p=m=>parent.postMessage(Object.assign({id:'${id}'},m),'*');p({v:1});addEventListener('error',e=>p({e:e.message?e.message+' (linha '+e.lineno+')':'Arquivo de fora não carregou: '+(e.target&&(e.target.src||e.target.href)||'')}),true);addEventListener('unhandledrejection',e=>p({e:'Promessa falhou: '+(e.reason&&e.reason.message||e.reason)}));addEventListener('load',()=>setTimeout(()=>{const d=document.documentElement;if(d.scrollWidth>innerWidth+4)p({e:'Em tela de 360 a página passa da largura: '+d.scrollWidth+' pixels.'});if(!document.body||!document.body.innerText.trim()&&!document.querySelector('canvas,svg,img'))p({e:'A página abriu vazia.'});const b=document.querySelector('button');if(b)b.click()},700))})()<\/script>`;
+ const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.style.cssText='position:fixed;left:-2000px;top:0;width:360px;height:640px;border:0;visibility:hidden';fr.srcdoc=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+sonda):sonda+h;addEventListener('message',ouve);document.body.append(fr);setTimeout(fim,window.__rapido?1400:2600)})}
+async function conferirPorMaquina(ps){const r=[];for(const p of ps){const h=pegaHtml(p.txt);if(h){const x=await rodarHtml(h);r.push(x.vivo?(x.erros.length?'Abri a página numa caixa isolada de 360 px e apareceu:\n'+x.erros.map(e=>'- '+e).join('\n'):'Abri a página numa caixa isolada de 360 px, apertei o primeiro botão e não deu erro.'):'A página não chegou a abrir na caixa isolada.')}
+  if(/```lua|:GetService\(|Instance\.new\(/.test(p.txt)){const e=conferirLuau(p.txt,await fichasRoblox());r.push(e.length?'Comparei os nomes do código com a documentação do Roblox:\n'+e.map(x=>'- '+x).join('\n'):'Comparei serviços, classes e enums do código com a documentação do Roblox: todos existem. Não rodei o código.')}}
+ return r.join('\n')}
+
+/* ---------- memória da sala ---------- */
+const chaveSala=a=>`memoria/${a.f+1}${LETRAS[a.r]}`;
+async function lembrar(a){const[s,g]=await Promise.all([ler(chaveSala(a)),ler('agentes/'+a.id)]);return[...new Set([...(g?.notas||[]),...(s?.itens||[]).map(x=>x.t)])].slice(0,10)}
+async function aprender(a,t){t=String(t||'').trim().slice(0,260);if(t.length<15)return;const s=await ler(chaveSala(a))||{itens:[]},n=semAcento(t);if((s.itens||[]).some(x=>semAcento(x.t).slice(0,60)===n.slice(0,60)))return;await gravar(chaveSala(a),{itens:[{t,de:a.id,at:agoraMs()},...(s.itens||[])].slice(0,20),at:agoraMs()})}
+const APRENDI=/^[^\w\n]*APREND[IU]:\**\s*(.+)$/gm;
+
+/* ---------- o que o agente leva para a tarefa ---------- */
+async function pensarAntes(a,j,e,anterior=''){const assunto=[e.oque,j.titulo].join(' '),tudo=assunto+' '+j.pedido,f=a.f===19&&a.r===4?PORID[j.etapas[0].ag].f:a.f,rb=f===2||ehRoblox(tudo);
+ const[bib,mem,fic]=await Promise.all([biblioteca(f),lembrar(a),rb?fichasPara(tudo,anterior.slice(-60000)):'']);let refs=procurarNaBib(bib,assunto,j.pedido+(e.semFoco?'':' '+a.foco),a.r,8);if(rb&&f!==2)refs=[...procurarNaBib(await biblioteca(2),assunto,j.pedido,-1,4),...refs].slice(0,9);
+ const sk=skillsPara(tudo+' '+a.foco+(rb?' roblox':''));return{refs,mem,fic,sk,n:bib.length,f}}
+function textoCabeca(c){return`${c.sk.length?'SKILLS QUE VOCÊ USA NESTA TAREFA:\n'+c.sk.map(s=>`- ${s.n}: ${s.t}`).join('\n')+'\n':''}${c.refs.length?'REFERÊNCIAS REAIS DA SUA ESTANTE (nome, resumo e endereço; você não leu a página inteira):\n'+c.refs.map(x=>`- ${x.t}${x.d?': '+x.d:''} (${enderecoDe(x)})`).join('\n')+'\n':''}${c.fic?'FICHAS OFICIAIS DO ROBLOX, use estes nomes exatos:\n'+c.fic+'\n':''}${c.mem.length?'O QUE A SUA SALA JÁ APRENDEU:\n'+c.mem.map(x=>'- '+x).join('\n')+'\n':''}`}
+const passoBusca=(a,c)=>({t:'busca',q:a.foco+' na estante do '+ANDARES[c.f].n+'º andar',itens:c.refs.map(x=>({titulo:x.t,url:enderecoDe(x),trecho:FONTE[x.k]+(x.d?': '+x.d:'')}))});

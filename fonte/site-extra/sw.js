@@ -1,5 +1,5 @@
 /* Serve os arquivos guardados no navegador em /_blob/<id> e deixa a cidade abrir sem internet. */
-const CACHE='cidade-2';
+const CACHE='cidade-3';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 const pega=id=>new Promise((ok,ruim)=>{const r=indexedDB.open('cidade-dos-agentes',1);r.onupgradeneeded=()=>{r.result.createObjectStore('docs');r.result.createObjectStore('arquivos')};r.onerror=()=>ruim(r.error);r.onsuccess=()=>{const q=r.result.transaction('arquivos').objectStore('arquivos').get(id);q.onsuccess=()=>{r.result.close();ok(q.result)};q.onerror=()=>ruim(q.error)}});
